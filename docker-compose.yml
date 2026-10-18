@@ -1,0 +1,19 @@
+# Nom de projet fixe : le volume s'appelle tp1_mysql_data quel que soit le dossier.
+name: tp1
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: tp1-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - '${DB_PORT}:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
