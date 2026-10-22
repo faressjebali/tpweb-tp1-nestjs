@@ -1,9 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import * as uuid from 'uuid';
 import { UUID } from '../common/uuid.constants.js';
 import { CreateTodoDto } from './dto/create-todo.dto.js';
 import { StatusEnum } from './todo-status.enum.js';
 import { TodoModel } from './todo.model.js';
+import { todoNotFoundMessage } from './todo.constants.js';
 
 /** Version 1 : les todos sont stockés en mémoire. */
 @Injectable()
@@ -11,6 +12,18 @@ export class TodoMemoryService {
   private todos: TodoModel[] = [];
 
   constructor(@Inject(UUID) private readonly uuidLib: typeof uuid) {}
+
+  getTodos(): TodoModel[] {
+    return this.todos;
+  }
+
+  getTodoById(id: string): TodoModel {
+    const todo = this.todos.find((todo) => todo.id === id);
+    if (!todo) {
+      throw new NotFoundException(todoNotFoundMessage(id));
+    }
+    return todo;
+  }
 
   addTodo(dto: CreateTodoDto): TodoModel {
     const todo: TodoModel = {
