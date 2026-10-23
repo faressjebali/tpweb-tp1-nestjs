@@ -2,6 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import * as uuid from 'uuid';
 import { UUID } from '../common/uuid.constants.js';
 import { CreateTodoDto } from './dto/create-todo.dto.js';
+import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { StatusEnum } from './todo-status.enum.js';
 import { TodoModel } from './todo.model.js';
 import { todoNotFoundMessage } from './todo.constants.js';
@@ -35,5 +36,14 @@ export class TodoMemoryService {
     };
     this.todos.push(todo);
     return todo;
+  }
+
+  updateTodo(id: string, dto: UpdateTodoDto): TodoModel {
+    return Object.assign(this.getTodoById(id), dto);
+  }
+
+  deleteTodo(id: string): void {
+    this.getTodoById(id);
+    this.todos = this.todos.filter((todo) => todo.id !== id);
   }
 }

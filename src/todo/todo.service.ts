@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateTodoDto } from './dto/create-todo.dto.js';
+import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { todoNotFoundMessage } from './todo.constants.js';
 import { TodoEntity } from './todo.entity.js';
 
@@ -27,5 +28,21 @@ export class TodoService {
       throw new NotFoundException(todoNotFoundMessage(id));
     }
     return todo;
+  }
+
+  async updateTodo(id: number, dto: UpdateTodoDto): Promise<TodoEntity> {
+    // preload charge le todo existant et y applique les nouvelles valeurs.
+    const todo = await this.todoRepository.preload(Object.assign({ id }, dto));
+    if (!todo) {
+      throw new NotFoundException(todoNotFoundMessage(id));
+    }
+    return this.todoRepository.save(todo);
+  }
+
+  async deleteTodo(id: number): Promise<void> {
+    const { affected } = await this.todoRepository.delete(id);
+    if (!affected) {
+      throw new NotFoundException(todoNotFoundMessage(id));
+    }
   }
 }

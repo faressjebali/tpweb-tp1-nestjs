@@ -1,12 +1,17 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { CreateTodoDto } from './dto/create-todo.dto.js';
+import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { TodoEntity } from './todo.entity.js';
 import { TodoService } from './todo.service.js';
 
@@ -27,5 +32,19 @@ export class TodoController {
   @Post()
   addTodo(@Body() dto: CreateTodoDto): Promise<TodoEntity> {
     return this.todoService.addTodo(dto);
+  }
+
+  @Patch(':id')
+  updateTodo(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateTodoDto,
+  ): Promise<TodoEntity> {
+    return this.todoService.updateTodo(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.todoService.deleteTodo(id);
   }
 }
