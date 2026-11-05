@@ -45,4 +45,20 @@ export class TodoService {
       throw new NotFoundException(todoNotFoundMessage(id));
     }
   }
+
+  async softDeleteTodo(id: number): Promise<TodoEntity> {
+    const todo = await this.getTodoById(id);
+    return this.todoRepository.softRemove(todo);
+  }
+
+  async restoreTodo(id: number): Promise<TodoEntity> {
+    const todo = await this.todoRepository.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+    if (!todo?.deletedAt) {
+      throw new NotFoundException(todoNotFoundMessage(id));
+    }
+    return this.todoRepository.recover(todo);
+  }
 }
