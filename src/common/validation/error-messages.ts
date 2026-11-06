@@ -28,4 +28,13 @@ export const ErrorMessages = {
     `Le champ "${property}" doit être l'une des valeurs suivantes : ${(
       constraints[1] as string[]
     ).join(', ')}.`,
+
+  isInt: ({ property }: ValidationArguments) =>
+    `Le champ "${property}" doit être un entier.`,
+
+  min: ({ property, constraints }: ValidationArguments) =>
+    `Le champ "${property}" doit être supérieur ou égal à ${constraints[0]}.`,
+
+  max: ({ property, constraints }: ValidationArguments) =>
+    `Le champ "${property}" doit être inférieur ou égal à ${constraints[0]}.`,
 };

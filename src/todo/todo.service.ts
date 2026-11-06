@@ -1,7 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Brackets, Repository } from 'typeorm';
+import { Paginated, paginate } from '../common/dto/pagination.dto.js';
 import { CreateTodoDto } from './dto/create-todo.dto.js';
+import { SearchTodoDto } from './dto/search-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { todoNotFoundMessage } from './todo.constants.js';
 import { TodoEntity } from './todo.entity.js';
@@ -18,8 +20,32 @@ export class TodoService {
     return this.todoRepository.save(this.todoRepository.create(dto));
   }
 
-  getTodos(): Promise<TodoEntity[]> {
-    return this.todoRepository.find({ order: { id: 'ASC' } });
+  /**
+   * (name OU description contient `search`) ET status = `status`, paginé.
+   * Les deux critères sont optionnels.
+   */
+  getTodos({
+    search,
+    status,
+    ...pagination
+  }: SearchTodoDto): Promise<Paginated<TodoEntity>> {
+    const queryBuilder = this.todoRepository
+      .createQueryBuilder('todo')
+      .orderBy('todo.id', 'ASC');
+
+    if (status) {
+      queryBuilder.andWhere('todo.status = :status', { status });
+    }
+    if (search) {
+      queryBuilder.andWhere(
+        new Brackets((qb) =>
+          qb
+            .where('todo.name LIKE :search', { search: `%${search}%` })
+            .orWhere('todo.description LIKE :search'),
+        ),
+      );
+    }
+    return paginate(queryBuilder, pagination);
   }
 
   async getTodoById(id: number): Promise<TodoEntity> {
@@ -61,4 +87,5 @@ export class TodoService {
     }
     return this.todoRepository.recover(todo);
   }
+
 }

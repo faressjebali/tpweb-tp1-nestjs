@@ -9,8 +9,11 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
+import { Paginated } from '../common/dto/pagination.dto.js';
 import { CreateTodoDto } from './dto/create-todo.dto.js';
+import { SearchTodoDto } from './dto/search-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { TodoEntity } from './todo.entity.js';
 import { TodoService } from './todo.service.js';
@@ -20,8 +23,8 @@ export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
   @Get()
-  getTodos(): Promise<TodoEntity[]> {
-    return this.todoService.getTodos();
+  getTodos(@Query() query: SearchTodoDto): Promise<Paginated<TodoEntity>> {
+    return this.todoService.getTodos(query);
   }
 
   @Get(':id')
