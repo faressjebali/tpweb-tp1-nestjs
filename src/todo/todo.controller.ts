@@ -16,7 +16,7 @@ import { CreateTodoDto } from './dto/create-todo.dto.js';
 import { SearchTodoDto } from './dto/search-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { TodoEntity } from './todo.entity.js';
-import { TodoService } from './todo.service.js';
+import { TodoService, TodoStats } from './todo.service.js';
 
 @Controller({ path: 'todos', version: '2' })
 export class TodoController {
@@ -25,6 +25,12 @@ export class TodoController {
   @Get()
   getTodos(@Query() query: SearchTodoDto): Promise<Paginated<TodoEntity>> {
     return this.todoService.getTodos(query);
+  }
+
+  // Déclarée avant ':id' pour ne pas être capturée par cette route.
+  @Get('stats')
+  getStats(): Promise<TodoStats> {
+    return this.todoService.countByStatus();
   }
 
   @Get(':id')

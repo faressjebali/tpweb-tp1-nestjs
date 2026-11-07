@@ -5,8 +5,11 @@ import { Paginated, paginate } from '../common/dto/pagination.dto.js';
 import { CreateTodoDto } from './dto/create-todo.dto.js';
 import { SearchTodoDto } from './dto/search-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
+import { StatusEnum } from './todo-status.enum.js';
 import { todoNotFoundMessage } from './todo.constants.js';
 import { TodoEntity } from './todo.entity.js';
+
+export type TodoStats = Record<StatusEnum, number>;
 
 /** Version 2 : les todos sont persistés en base via TypeORM. */
 @Injectable()
@@ -88,4 +91,21 @@ export class TodoService {
     return this.todoRepository.recover(todo);
   }
 
+  /** Nombre de todos par statut, calculé en une seule requête SQL (GROUP BY). */
+  async countByStatus(): Promise<TodoStats> {
+    const rows = await this.todoRepository
+      .createQueryBuilder('todo')
+      .select('todo.status', 'status')
+      .addSelect('COUNT(todo.id)', 'count')
+      .groupBy('todo.status')
+      .getRawMany<{ status: StatusEnum; count: string }>();
+
+    const stats = Object.fromEntries(
+      Object.values(StatusEnum).map((status) => [status, 0]),
+    ) as TodoStats;
+    for (const { status, count } of rows) {
+      stats[status] = Number(count);
+    }
+    return stats;
+  }
 }
